@@ -53,6 +53,7 @@ public enum Semester {
         }
     }
 
+    // I know what this does, I don't know where it can be used, I'm too bloody tired for this
     public record DetectedSemester(
             Semester semester,
             Integer year,

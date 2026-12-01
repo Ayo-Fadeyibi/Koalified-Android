@@ -4,9 +4,11 @@
 
     <data>
 
+        <import type="android.view.View" />
+
         <variable
             name="importedTimetable"
-            type="Boolean" />
+            type="boolean" />
     </data>
 
     <ScrollView
@@ -44,9 +46,8 @@
                 android:layout_marginTop="18dp"
                 android:background="@drawable/neo_card"
                 android:orientation="vertical"
-                android:padding="15dp">
-                <!--                android:visibility="gone">-->
-                <!--TODO: have visibility be conditional based on whether or not the user has imported their timetable-->
+                android:padding="15dp"
+                android:visibility="@{importedTimetable ? View.GONE : View.VISIBLE}">
 
                 <TextView
                     android:layout_width="match_parent"

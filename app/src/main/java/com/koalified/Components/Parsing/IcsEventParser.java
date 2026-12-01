@@ -1,5 +1,7 @@
 package com.koalified.Components.Parsing;
 
+import com.koalified.Models.CalendarEvent;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -122,12 +124,23 @@ public final class IcsEventParser {
     }
 
     private static String unescapeText(String value) {
-        return value
-                .replace("\\n", "\n")
-                .replace("\\N", "\n")
-                .replace("\\,", ",")
-                .replace("\\;", ";")
-                .replace("\\\\", "\\");
+        StringBuilder result = new StringBuilder(value.length());
+        for (int i = 0; i < value.length(); i++) {
+            char character = value.charAt(i);
+            if (character == '\\' && i + 1 < value.length()) {
+                char escaped = value.charAt(++i);
+                if (escaped == 'n' || escaped == 'N') {
+                    result.append('\n');
+                } else if (escaped == '\\' || escaped == ',' || escaped == ';') {
+                    result.append(escaped);
+                } else {
+                    result.append('\\').append(escaped);
+                }
+            } else {
+                result.append(character);
+            }
+        }
+        return result.toString();
     }
 
     private static Date parseDate(String value, String timeZoneId)
@@ -163,32 +176,5 @@ public final class IcsEventParser {
         }
 
         throw new IOException("Unsupported iCalendar date/time value: " + value);
-    }
-
-    public static final class CalendarEvent {
-        public final String uid;
-        public final String summary;
-        public final String location;
-        public final String description;
-        public final Date start;
-        public final Date end;
-        public final String timeZoneId;
-
-        private CalendarEvent(
-                String uid,
-                String summary,
-                String location,
-                String description,
-                Date start,
-                Date end,
-                String timeZoneId) {
-            this.uid = uid;
-            this.summary = summary;
-            this.location = location;
-            this.description = description;
-            this.start = start;
-            this.end = end;
-            this.timeZoneId = timeZoneId;
-        }
     }
 }
