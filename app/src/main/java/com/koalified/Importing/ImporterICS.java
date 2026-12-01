@@ -1,10 +1,12 @@
-package com.koalified.Components.Importing;
+package com.koalified.Importing;
 
-import android.content.ContentResolver;
+import android.content.Context;
 import android.net.Uri;
 
-import com.koalified.Components.Parsing.IcsEventParser;
+import com.koalified.Data.AppDatabase;
+import com.koalified.Data.DatabaseProvider;
 import com.koalified.Models.CalendarEvent;
+import com.koalified.Parsing.IcsEventParser;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -23,22 +25,47 @@ public final class ImporterICS {
     }
 
     public static List<CalendarEvent> importFromUri(
-            ContentResolver contentResolver,
+            Context context,
             Uri uri
     ) throws IOException {
-        if (contentResolver == null || uri == null) {
+        if (context == null || uri == null) {
             throw new IOException("A calendar file is required");
         }
 
-        try (InputStream input = contentResolver.openInputStream(uri)) {
+        try (InputStream input = context.getContentResolver().openInputStream(uri)) {
             if (input == null) {
                 throw new IOException("Could not open selected calendar file");
             }
-            return replaceImportedEvents(IcsEventParser.parse(input));
+            List<CalendarEvent> events = IcsEventParser.parse(input);
+            return replaceImportedEvents(context, "file:" + uri, events);
+
         }
     }
 
-    private static List<CalendarEvent> replaceImportedEvents(List<CalendarEvent> events) {
+    private static List<CalendarEvent> replaceImportedEvents(
+            Context context,
+            String sourceId,
+            List<CalendarEvent> parsedEvents
+    ) {
+        List<CalendarEvent> events = new ArrayList<>(parsedEvents.size());
+
+        for (CalendarEvent event : parsedEvents) {
+            if (event.uid == null || event.uid.isBlank()) {
+                continue;
+            }
+
+            event.sourceId = sourceId;
+            event.key = sourceId + "|" + event.uid;
+            events.add(event);
+        }
+
+        AppDatabase database = DatabaseProvider.get(context);
+
+        database.runInTransaction(() -> {
+            database.calendarEventDao().deleteForSource(sourceId);
+            database.calendarEventDao().insertAll(events);
+        });
+
         synchronized (importedEvents) {
             importedEvents.clear();
             importedEvents.addAll(events);
@@ -46,7 +73,7 @@ public final class ImporterICS {
         }
     }
 
-    public static List<CalendarEvent> importFromUrl(String calendarUrl) throws IOException {
+    public static List<CalendarEvent> importFromUrl(Context context, String calendarUrl) throws IOException {
         if (calendarUrl == null || calendarUrl.trim().isEmpty()) {
             throw new IOException("A calendar URL is required");
         }
@@ -79,7 +106,11 @@ public final class ImporterICS {
             }
 
             try (InputStream input = connection.getInputStream()) {
-                return replaceImportedEvents(IcsEventParser.parse(input));
+                return replaceImportedEvents(
+                        context,
+                        uri.toString(),
+                        IcsEventParser.parse(input)
+                );
             }
         } finally {
             if (connection != null) {

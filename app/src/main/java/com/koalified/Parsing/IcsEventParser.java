@@ -1,4 +1,4 @@
-package com.koalified.Components.Parsing;
+package com.koalified.Parsing;
 
 import com.koalified.Models.CalendarEvent;
 
@@ -113,14 +113,20 @@ public final class IcsEventParser {
         Date start = parseDate(properties.get("DTSTART"), startTimeZone);
         Date end = parseDate(properties.get("DTEND"), endTimeZone);
 
+        if (start == null || end == null) {
+            throw new IOException("VEVENT requires DTSTART and DTEND");
+        }
+
         return new CalendarEvent(
                 properties.get("UID"),
                 properties.get("SUMMARY"),
                 properties.get("LOCATION"),
                 properties.get("DESCRIPTION"),
-                start,
-                end,
-                timeZoneId);
+                start.getTime(),
+                end.getTime(),
+                timeZoneId,
+                "" // Assigned by the importer/repository.
+        );
     }
 
     private static String unescapeText(String value) {

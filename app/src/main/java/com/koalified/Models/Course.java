@@ -3,7 +3,7 @@ package com.koalified.Models;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
-import com.koalified.Components.Enums.Semester;
+import com.koalified.Enums.Semester;
 
 @Entity(tableName = "courses")
 public class Course {

@@ -1,10 +1,10 @@
 package com.koalified;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
-import com.koalified.Components.Parsing.IcsEventParser;
 import com.koalified.Models.CalendarEvent;
+import com.koalified.Parsing.IcsEventParser;
 
 import org.junit.Test;
 
@@ -47,7 +47,7 @@ public class ExampleUnitTest {
         assertEquals("Functional and Logic Programming, APP01", event.summary);
         assertEquals("Australia/Brisbane", event.timeZoneId);
         assertEquals("COMP3400\nStaff: Test", event.description);
-        assertNotNull(event.start);
-        assertNotNull(event.end);
+        assertTrue(event.startMillis > 0);
+        assertTrue(event.endMillis > event.startMillis);
     }
 }

@@ -1,30 +1,42 @@
 package com.koalified.Models;
 
-import java.util.Date;
+import androidx.annotation.NonNull;
+import androidx.room.Entity;
+import androidx.room.PrimaryKey;
 
+@Entity(tableName = "calendar_events")
 public class CalendarEvent {
-    public final String uid;
-    public final String summary;
-    public final String location;
-    public final String description;
-    public final Date start;
-    public final Date end;
-    public final String timeZoneId;
+    @PrimaryKey
+    @NonNull
+    public String key;
+
+    public String uid;
+    public String summary;
+    public String location;
+    public String description;
+    public long startMillis;
+    public long endMillis;
+    public String timeZoneId;
+    public String sourceId;
 
     public CalendarEvent(
             String uid,
             String summary,
             String location,
             String description,
-            Date start,
-            Date end,
-            String timeZoneId) {
+            long startMillis,
+            long endMillis,
+            String timeZoneId,
+            String sourceId
+    ) {
+        this.key = sourceId + "|" + uid;
         this.uid = uid;
         this.summary = summary;
         this.location = location;
         this.description = description;
-        this.start = start;
-        this.end = end;
+        this.startMillis = startMillis;
+        this.endMillis = endMillis;
         this.timeZoneId = timeZoneId;
+        this.sourceId = sourceId;
     }
 }

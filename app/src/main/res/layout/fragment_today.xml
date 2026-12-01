@@ -9,6 +9,38 @@
         <variable
             name="importedTimetable"
             type="boolean" />
+
+        <variable
+            name="currentClassName"
+            type="String" />
+
+        <variable
+            name="currentLocation"
+            type="String" />
+
+        <variable
+            name="currentDescription"
+            type="String" />
+
+        <variable
+            name="currentTime"
+            type="String" />
+
+        <variable
+            name="upcomingClassName"
+            type="String" />
+
+        <variable
+            name="upcomingLocation"
+            type="String" />
+
+        <variable
+            name="upcomingDescription"
+            type="String" />
+
+        <variable
+            name="upcomingTime"
+            type="String" />
     </data>
 
     <ScrollView
@@ -39,6 +71,78 @@
                 android:format24Hour="EEEE, dd, MMM, yyyy"
                 android:textColor="@color/text_secondary"
                 android:textSize="16sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/neo_card"
+                android:orientation="vertical"
+                android:padding="15dp"
+                android:visibility="@{importedTimetable ? View.VISIBLE : View.GONE}">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="CURRENT CLASS"
+                    android:textColor="@color/text_on_mint"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@{currentClassName}"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@{currentLocation}" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@{currentDescription}" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@{currentTime}" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="UPCOMING CLASS"
+                    android:textColor="@color/text_on_mint"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@{upcomingClassName}"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@{upcomingLocation}" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@{upcomingDescription}" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@{upcomingTime}" />
+
+            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"

@@ -1,4 +1,4 @@
-package com.koalified.Components.Enums;
+package com.koalified.Enums;
 
 import java.util.Objects;
 
