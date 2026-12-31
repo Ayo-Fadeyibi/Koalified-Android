@@ -1,103 +1,198 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-  android:layout_width="match_parent"
-  android:layout_height="match_parent"
-    android:background="@color/screen_background"
-  android:fillViewport="true">
-
-  <LinearLayout
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-      android:orientation="vertical"
-      android:padding="18dp">
+    android:layout_height="match_parent"
+    android:background="@color/screen_background"
+    android:fillViewport="true">
 
     <LinearLayout
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_marginTop="18dp"
-        android:background="@drawable/neo_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="15dp">
+        android:padding="18dp">
 
-      <Button
-        android:id="@+id/action_import_timetable"
-        android:layout_width="match_parent"
-        android:layout_height="46dp"
-        android:layout_marginTop="11dp"
-          android:backgroundTint="@color/brand_mint"
-        android:text="Import timetable"
-        android:textAllCaps="false"
-          android:textColor="@color/text_on_mint"
-          android:textStyle="bold" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-      <Button
-        android:id="@+id/action_add_timetable_class"
-        android:layout_width="match_parent"
-        android:layout_height="42dp"
-        android:layout_marginTop="5dp"
-          android:backgroundTint="@color/card_surface"
-        android:text="Add a class manually     ›"
-        android:textAllCaps="false"
-          android:textColor="@color/text_primary" />
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Timetable"
+                android:textColor="@color/text_primary"
+                android:textSize="26sp"
+                android:textStyle="bold" />
 
-      <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
-        android:text="Import your timetable file or link to get your classes in one place."
-          android:textColor="@color/text_secondary"
-        android:textSize="13sp" />
+            <Button
+                android:id="@+id/timetable_import"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:backgroundTint="@color/brand_mint"
+                android:text="Import"
+                android:textAllCaps="false"
+                android:textColor="@color/text_on_mint"
+                android:textStyle="bold" />
+        </LinearLayout>
 
-      <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="YOUR SEMESTER STARTS HERE"
-          android:textColor="@color/text_secondary"
-          android:textSize="10sp"
-          android:textStyle="bold" />
+        <LinearLayout
+            android:id="@+id/timetable_calendar_controls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="vertical"
+            android:visibility="gone">
 
-      <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="7dp"
-        android:text="Bring in your timetable."
-          android:textColor="@color/text_primary"
-          android:textSize="19sp"
-          android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/timetable_previous"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:backgroundTint="@color/card_surface"
+                    android:minWidth="0dp"
+                    android:padding="0dp"
+                    android:text="‹"
+                    android:textColor="@color/text_primary"
+                    android:textSize="24sp" />
+
+                <Button
+                    android:id="@+id/timetable_date_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:backgroundTint="@android:color/transparent"
+                    android:text="This week"
+                    android:textColor="@color/text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/timetable_next"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:backgroundTint="@color/card_surface"
+                    android:minWidth="0dp"
+                    android:padding="0dp"
+                    android:text="›"
+                    android:textColor="@color/text_primary"
+                    android:textSize="24sp" />
+
+                <Button
+                    android:id="@+id/timetable_today"
+                    android:layout_width="wrap_content"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="4dp"
+                    android:backgroundTint="@color/card_surface"
+                    android:minWidth="0dp"
+                    android:text="Today"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_primary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/timetable_week_mode"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/brand_mint"
+                    android:text="Week"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_primary" />
+
+                <Button
+                    android:id="@+id/timetable_day_mode"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/card_surface"
+                    android:text="Day"
+                    android:textAllCaps="false"
+                    android:textColor="@color/text_primary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/timetable_day_strip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal"
+                android:visibility="gone" />
+
+            <HorizontalScrollView
+                android:id="@+id/timetable_grid_scroller"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:fillViewport="false"
+                android:scrollbars="horizontal">
+
+                <FrameLayout
+                    android:id="@+id/timetable_grid_container"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </HorizontalScrollView>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/timetable_empty_state"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/neo_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Welcome to your semester"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Bring in your timetable."
+                android:textColor="@color/text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="Import your timetable file or link to see your classes in a week or day view."
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/timetable_empty_import"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="@color/brand_mint"
+                android:text="Import timetable"
+                android:textAllCaps="false"
+                android:textColor="@color/text_on_mint"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
-
-    <LinearLayout
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_marginTop="12dp"
-        android:background="@drawable/neo_card"
-        android:orientation="vertical"
-        android:padding="13dp">
-
-      <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Check it before you keep it"
-          android:textColor="@color/text_primary"
-          android:textSize="14sp"
-          android:textStyle="bold" />
-
-      <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="Review the courses, classes and assessment data found in your import."
-          android:textColor="@color/text_secondary"
-        android:textSize="12sp" />
-    </LinearLayout>
-
-    <TextView
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:text="Timetable"
-        android:textColor="@color/text_primary"
-        android:textSize="26sp"
-        android:textStyle="bold" />
-
-  </LinearLayout>
 </ScrollView>
