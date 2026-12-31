@@ -2,31 +2,27 @@ package com.koalified.Fragments;
 
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
-import android.content.Context;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import com.koalified.Data.DatabaseProvider;
-import com.koalified.Importing.ImporterICS;
+import com.koalified.Data.CalendarEventRepository;
 import com.koalified.Models.CalendarEvent;
 import com.koalified.R;
 import com.koalified.Views.CalendarGridView;
+import com.koalified.Views.CalendarImportUi;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -34,18 +30,15 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class TimetableFragment extends Fragment {
     private static final String STATE_ANCHOR = "timetable_anchor";
     private static final String STATE_DAY_MODE = "timetable_day_mode";
 
-    private final ExecutorService databaseExecutor = Executors.newSingleThreadExecutor();
     private final Calendar anchor = Calendar.getInstance();
     private final List<CalendarEvent> events = new ArrayList<>();
 
-    private ActivityResultLauncher<String[]> calendarFilePicker;
+    private CalendarImportUi calendarImportUi;
     private boolean dayMode;
     private TextView dateTitle;
     private LinearLayout dayStrip;
@@ -55,6 +48,22 @@ public class TimetableFragment extends Fragment {
     private FrameLayout gridContainer;
     private CalendarGridView calendarGrid;
 
+    private static Calendar startOfWeek(Calendar date) {
+        Calendar result = (Calendar) date.clone();
+        result.setFirstDayOfWeek(Calendar.MONDAY);
+        result.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+        result.set(Calendar.HOUR_OF_DAY, 0);
+        result.set(Calendar.MINUTE, 0);
+        result.set(Calendar.SECOND, 0);
+        result.set(Calendar.MILLISECOND, 0);
+        return result;
+    }
+
+    private static boolean sameDay(Calendar first, Calendar second) {
+        return first.get(Calendar.YEAR) == second.get(Calendar.YEAR)
+                && first.get(Calendar.DAY_OF_YEAR) == second.get(Calendar.DAY_OF_YEAR);
+    }
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -62,9 +71,10 @@ public class TimetableFragment extends Fragment {
             anchor.setTimeInMillis(savedInstanceState.getLong(STATE_ANCHOR, System.currentTimeMillis()));
             dayMode = savedInstanceState.getBoolean(STATE_DAY_MODE, false);
         }
-        calendarFilePicker = registerForActivityResult(
-                new ActivityResultContracts.OpenDocument(),
-                this::importCalendarFile
+        calendarImportUi = new CalendarImportUi(
+                this,
+                this::importCalendarFile,
+                this::importCalendarUrl
         );
     }
 
@@ -98,8 +108,10 @@ public class TimetableFragment extends Fragment {
         });
         view.findViewById(R.id.timetable_week_mode).setOnClickListener(v -> setDayMode(false));
         view.findViewById(R.id.timetable_day_mode).setOnClickListener(v -> setDayMode(true));
-        view.findViewById(R.id.timetable_import).setOnClickListener(v -> showImportOptions());
-        view.findViewById(R.id.timetable_empty_import).setOnClickListener(v -> showImportOptions());
+        view.findViewById(R.id.timetable_import)
+                .setOnClickListener(v -> calendarImportUi.showOptions());
+        view.findViewById(R.id.timetable_empty_import)
+                .setOnClickListener(v -> calendarImportUi.showOptions());
 
         calendarGrid = new CalendarGridView(requireContext());
         calendarGrid.setOnEventClickListener(this::showEventDetails);
@@ -114,17 +126,51 @@ public class TimetableFragment extends Fragment {
     }
 
     private void loadEvents() {
-        Context context = requireContext().getApplicationContext();
-        databaseExecutor.execute(() -> {
-            try {
-                List<CalendarEvent> loaded = DatabaseProvider.get(context)
-                        .calendarEventDao()
-                        .getAll();
-                showEvents(loaded);
-            } catch (RuntimeException exception) {
-                showMessage("Could not load timetable: " + exception.getMessage());
+        CalendarEventRepository.get(requireContext()).loadAll(
+                new CalendarEventRepository.Callback() {
+                    @Override
+                    public void onSuccess(List<CalendarEvent> loaded) {
+                        showEvents(loaded);
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        showMessage("Could not load timetable: " + message);
+                    }
+                }
+        );
+    }
+
+    private void importCalendarFile(@Nullable Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        CalendarEventRepository.get(requireContext()).importFromUri(
+                uri,
+                importCallback()
+        );
+    }
+
+    private void importCalendarUrl(String url) {
+        CalendarEventRepository.get(requireContext()).importFromUrl(
+                url,
+                importCallback()
+        );
+    }
+
+    private CalendarEventRepository.Callback importCallback() {
+        return new CalendarEventRepository.Callback() {
+            @Override
+            public void onSuccess(List<CalendarEvent> imported) {
+                showMessage(imported.size() + " calendar events imported");
+                loadEvents();
             }
-        });
+
+            @Override
+            public void onError(String message) {
+                showMessage("Import failed: " + message);
+            }
+        };
     }
 
     private void showEvents(List<CalendarEvent> loaded) {
@@ -280,64 +326,6 @@ public class TimetableFragment extends Fragment {
                 .show();
     }
 
-    private void showImportOptions() {
-        String[] options = {"Choose .ics file", "Import from calendar URL"};
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Import timetable")
-                .setItems(options, (dialog, which) -> {
-                    if (which == 0) {
-                        calendarFilePicker.launch(new String[]{
-                                "text/calendar", "application/ics", "application/octet-stream"
-                        });
-                    } else {
-                        showUrlImportDialog();
-                    }
-                })
-                .show();
-    }
-
-    private void showUrlImportDialog() {
-        EditText input = new EditText(requireContext());
-        input.setHint("https://...");
-        input.setSingleLine(true);
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Calendar URL")
-                .setView(input)
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Import", (dialog, which) ->
-                        importCalendarUrl(input.getText().toString()))
-                .show();
-    }
-
-    private void importCalendarFile(@Nullable Uri uri) {
-        if (uri == null) {
-            return;
-        }
-        Context context = requireContext().getApplicationContext();
-        databaseExecutor.execute(() -> {
-            try {
-                List<CalendarEvent> imported = ImporterICS.importFromUri(context, uri);
-                showMessage(imported.size() + " calendar events imported");
-                loadEvents();
-            } catch (Exception exception) {
-                showMessage("Import failed: " + exception.getMessage());
-            }
-        });
-    }
-
-    private void importCalendarUrl(String url) {
-        Context context = requireContext().getApplicationContext();
-        databaseExecutor.execute(() -> {
-            try {
-                List<CalendarEvent> imported = ImporterICS.importFromUrl(context, url);
-                showMessage(imported.size() + " calendar events imported");
-                loadEvents();
-            } catch (Exception exception) {
-                showMessage("Import failed: " + exception.getMessage());
-            }
-        });
-    }
-
     private void showMessage(String message) {
         if (getActivity() == null) {
             return;
@@ -360,33 +348,11 @@ public class TimetableFragment extends Fragment {
         return false;
     }
 
-    private static Calendar startOfWeek(Calendar date) {
-        Calendar result = (Calendar) date.clone();
-        result.setFirstDayOfWeek(Calendar.MONDAY);
-        result.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-        result.set(Calendar.HOUR_OF_DAY, 0);
-        result.set(Calendar.MINUTE, 0);
-        result.set(Calendar.SECOND, 0);
-        result.set(Calendar.MILLISECOND, 0);
-        return result;
-    }
-
-    private static boolean sameDay(Calendar first, Calendar second) {
-        return first.get(Calendar.YEAR) == second.get(Calendar.YEAR)
-                && first.get(Calendar.DAY_OF_YEAR) == second.get(Calendar.DAY_OF_YEAR);
-    }
-
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putLong(STATE_ANCHOR, anchor.getTimeInMillis());
         outState.putBoolean(STATE_DAY_MODE, dayMode);
-    }
-
-    @Override
-    public void onDestroy() {
-        databaseExecutor.shutdownNow();
-        super.onDestroy();
     }
 
     @Override
